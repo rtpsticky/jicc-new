@@ -1,0 +1,470 @@
+// JICC — Border Health Cooperation Database
+// อ้างอิงโครงสร้างจาก schema.sql + ส่วนเพิ่มตาม JICC-new-system.md (สถานะรอตรวจ, soft delete, audit log, session)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------
+// ผู้ใช้และการยืนยันตัวตน
+// ---------------------------------------------------------------
+enum Role {
+  admin
+  editor
+  member // สมาชิก/ผู้ส่งข้อมูล (สมัครเอง) — ข้อมูลที่ส่งเข้าสถานะรอตรวจ
+}
+
+enum RecordStatus {
+  pending
+  approved
+  rejected
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  username     String    @unique
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  displayName  String    @map("display_name")
+  organization String?
+  phone        String?
+  role         Role      @default(member)
+  isActive     Boolean   @default(true) @map("is_active")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  sessions          Session[]
+  meetingsCreated   Meeting[]    @relation("MeetingCreatedBy")
+  meetingsReviewed  Meeting[]    @relation("MeetingReviewedBy")
+  contactsCreated   Contact[]    @relation("ContactCreatedBy")
+  contactsReviewed  Contact[]    @relation("ContactReviewedBy")
+  attachments       Attachment[]
+  auditLogs         AuditLog[]
+
+  @@map("app_user")
+}
+
+model Session {
+  id        String   @id // sha256 ของ token ใน cookie
+  userId    Int      @map("user_id")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model AuditLog {
+  id        BigInt   @id @default(autoincrement())
+  userId    Int?     @map("user_id")
+  action    String // create | update | delete | approve | reject | login ...
+  entity    String // meeting | contact | user | lookup:<table>
+  entityId  String?  @map("entity_id")
+  detail    Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@map("audit_log")
+}
+
+// ---------------------------------------------------------------
+// ตัวเลือก (Master data) — ทุกตารางมี name_en, name_th, sort_order, is_active
+// ---------------------------------------------------------------
+enum Country {
+  Thailand
+  Myanmar
+}
+
+model WorkArea {
+  id        Int     @id @default(autoincrement())
+  nameEn    String  @unique @map("name_en")
+  nameTh    String? @map("name_th")
+  country   Country
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  meetings MeetingWorkArea[]
+  contacts ContactWorkArea[]
+
+  @@map("work_area")
+}
+
+model TargetGroup {
+  id        Int     @id @default(autoincrement())
+  nameEn    String  @unique @map("name_en")
+  nameTh    String? @map("name_th")
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  meetings MeetingTargetGroup[]
+  contacts ContactTargetGroup[]
+
+  @@map("target_group")
+}
+
+model DiseaseGroup {
+  id        Int     @id @default(autoincrement())
+  nameEn    String  @unique @map("name_en")
+  nameTh    String? @map("name_th")
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  meetings MeetingDiseaseGroup[]
+  contacts ContactDiseaseGroup[]
+
+  @@map("disease_group")
+}
+
+/// "Scope" ของการประชุม และ "Roles & Responsibilities" ของเครือข่าย (ชุดเดียวกัน)
+model Scope {
+  id        Int     @id @default(autoincrement())
+  nameEn    String  @unique @map("name_en")
+  nameTh    String? @map("name_th")
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  meetings MeetingScope[]
+  contacts ContactScope[]
+
+  @@map("scope")
+}
+
+model MeetingFormat {
+  id        Int       @id @default(autoincrement())
+  nameEn    String    @unique @map("name_en")
+  nameTh    String?   @map("name_th")
+  sortOrder Int       @default(0) @map("sort_order")
+  isActive  Boolean   @default(true) @map("is_active")
+  meetings  Meeting[]
+
+  @@map("meeting_format")
+}
+
+model MeetingDuration {
+  id        Int       @id @default(autoincrement())
+  nameEn    String    @unique @map("name_en")
+  nameTh    String?   @map("name_th")
+  sortOrder Int       @default(0) @map("sort_order")
+  isActive  Boolean   @default(true) @map("is_active")
+  meetings  Meeting[]
+
+  @@map("meeting_duration")
+}
+
+model TopicCollaboration {
+  id        Int            @id @default(autoincrement())
+  nameEn    String         @unique @map("name_en")
+  nameTh    String?        @map("name_th")
+  sortOrder Int            @default(0) @map("sort_order")
+  isActive  Boolean        @default(true) @map("is_active")
+  contacts  ContactTopic[]
+
+  @@map("topic_collaboration")
+}
+
+model InviteMechanism {
+  id        Int                      @id @default(autoincrement())
+  nameEn    String                   @unique @map("name_en")
+  nameTh    String?                  @map("name_th")
+  sortOrder Int                      @default(0) @map("sort_order")
+  isActive  Boolean                  @default(true) @map("is_active")
+  contacts  ContactInviteMechanism[]
+
+  @@map("invite_mechanism")
+}
+
+model OrganizationType {
+  id        Int     @id @default(autoincrement())
+  nameEn    String  @unique @map("name_en")
+  nameTh    String? @map("name_th")
+  isOther   Boolean @default(false) @map("is_other")
+  mapColor  String? @map("map_color")
+  sortOrder Int     @default(0) @map("sort_order")
+  isActive  Boolean @default(true) @map("is_active")
+
+  organizations Organization[]
+  meetings      Meeting[]
+  contacts      Contact[]
+
+  @@map("organization_type")
+}
+
+/// รายชื่อหน่วยงานที่ใช้เลือก "ผู้จัดประชุม" / "ผู้เข้าร่วมประชุม"
+model Organization {
+  id                 Int               @id @default(autoincrement())
+  nameEn             String            @unique @map("name_en")
+  nameTh             String?           @map("name_th")
+  organizationTypeId Int?              @map("organization_type_id")
+  contactId          Int?              @map("contact_id")
+  sortOrder          Int               @default(0) @map("sort_order")
+  isActive           Boolean           @default(true) @map("is_active")
+  organizationType   OrganizationType? @relation(fields: [organizationTypeId], references: [id])
+  contact            Contact?          @relation(fields: [contactId], references: [id], onDelete: SetNull)
+
+  meetingsOrganized Meeting[]
+  meetingsJoined    MeetingParticipant[]
+
+  @@map("organization")
+}
+
+// ---------------------------------------------------------------
+// การประชุม (Form2_JICC_Border Health Meeting)
+// ---------------------------------------------------------------
+model Meeting {
+  id                   Int          @id @default(autoincrement())
+  meetingName          String       @map("meeting_name")
+  meetingDate          DateTime     @map("meeting_date") @db.Date
+  meetingFormatId      Int          @map("meeting_format_id")
+  meetingDurationId    Int          @map("meeting_duration_id")
+  organizerTypeId      Int?         @map("organizer_type_id")
+  organizerId          Int?         @map("organizer_id")
+  organizerOther       String?      @map("organizer_other")
+  participantsNumber   Int?         @map("participants_number")
+  participantsNotSure  Boolean      @default(false) @map("participants_not_sure")
+  objective            String
+  conclusion           String?
+  remark               String?
+  /// คำตอบ "อื่น ๆ" รายฟิลด์ เช่น {"work_area": "..."}
+  otherAnswers         Json         @default("{}") @map("other_answers")
+  submittedByEmail     String?      @map("submitted_by_email")
+  submittedAt          DateTime?    @map("submitted_at") @db.Timestamptz
+  status               RecordStatus @default(pending)
+  reviewNote           String?      @map("review_note")
+  reviewedById         Int?         @map("reviewed_by")
+  reviewedAt           DateTime?    @map("reviewed_at") @db.Timestamptz
+  createdById          Int?         @map("created_by")
+  createdAt            DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt            DateTime?    @map("deleted_at") @db.Timestamptz
+
+  meetingFormat   MeetingFormat     @relation(fields: [meetingFormatId], references: [id])
+  meetingDuration MeetingDuration   @relation(fields: [meetingDurationId], references: [id])
+  organizerType   OrganizationType? @relation(fields: [organizerTypeId], references: [id])
+  organizer       Organization?     @relation(fields: [organizerId], references: [id])
+  reviewedBy      User?             @relation("MeetingReviewedBy", fields: [reviewedById], references: [id])
+  createdBy       User?             @relation("MeetingCreatedBy", fields: [createdById], references: [id])
+
+  participants  MeetingParticipant[]
+  workAreas     MeetingWorkArea[]
+  targetGroups  MeetingTargetGroup[]
+  diseaseGroups MeetingDiseaseGroup[]
+  scopes        MeetingScope[]
+  attachments   Attachment[]
+
+  @@index([meetingDate])
+  @@index([status])
+  @@map("meeting")
+}
+
+model MeetingParticipant {
+  meetingId      Int          @map("meeting_id")
+  organizationId Int          @map("organization_id")
+  meeting        Meeting      @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@id([meetingId, organizationId])
+  @@map("meeting_participant")
+}
+
+model MeetingWorkArea {
+  meetingId  Int      @map("meeting_id")
+  workAreaId Int      @map("work_area_id")
+  meeting    Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  workArea   WorkArea @relation(fields: [workAreaId], references: [id])
+
+  @@id([meetingId, workAreaId])
+  @@map("meeting_work_area")
+}
+
+model MeetingTargetGroup {
+  meetingId     Int         @map("meeting_id")
+  targetGroupId Int         @map("target_group_id")
+  meeting       Meeting     @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  targetGroup   TargetGroup @relation(fields: [targetGroupId], references: [id])
+
+  @@id([meetingId, targetGroupId])
+  @@map("meeting_target_group")
+}
+
+model MeetingDiseaseGroup {
+  meetingId      Int          @map("meeting_id")
+  diseaseGroupId Int          @map("disease_group_id")
+  meeting        Meeting      @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  diseaseGroup   DiseaseGroup @relation(fields: [diseaseGroupId], references: [id])
+
+  @@id([meetingId, diseaseGroupId])
+  @@map("meeting_disease_group")
+}
+
+model MeetingScope {
+  meetingId Int     @map("meeting_id")
+  scopeId   Int     @map("scope_id")
+  meeting   Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  scope     Scope   @relation(fields: [scopeId], references: [id])
+
+  @@id([meetingId, scopeId])
+  @@map("meeting_scope")
+}
+
+// ---------------------------------------------------------------
+// เครือข่ายหน่วยงาน (JICC_Contact Information)
+// ---------------------------------------------------------------
+model Contact {
+  id                 Int          @id @default(autoincrement())
+  nameTh             String?      @map("name_th")
+  abbrTh             String?      @map("abbr_th")
+  nameEn             String       @map("name_en")
+  abbrEn             String?      @map("abbr_en")
+  organizationTypeId Int          @map("organization_type_id")
+  address            String?
+  phone              String?
+  email              String?
+  website            String?
+  latitude           Decimal?     @db.Decimal(9, 6)
+  longitude          Decimal?     @db.Decimal(9, 6)
+  roleDetail         String?      @map("role_detail")
+  wantGovHelp        String?      @map("want_gov_help")
+  wantToSupportGov   String?      @map("want_to_support_gov")
+  otherAnswers       Json         @default("{}") @map("other_answers")
+  /// 1 = Form Responses 1 (2567), 2 = Form Responses 2 (2569), 3 = ระบบใหม่
+  formVersion        Int?         @map("form_version") @db.SmallInt
+  submittedAt        DateTime?    @map("submitted_at") @db.Timestamptz
+  status             RecordStatus @default(pending)
+  reviewNote         String?      @map("review_note")
+  reviewedById       Int?         @map("reviewed_by")
+  reviewedAt         DateTime?    @map("reviewed_at") @db.Timestamptz
+  createdById        Int?         @map("created_by")
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt          DateTime?    @map("deleted_at") @db.Timestamptz
+
+  organizationType OrganizationType @relation(fields: [organizationTypeId], references: [id])
+  reviewedBy       User?            @relation("ContactReviewedBy", fields: [reviewedById], references: [id])
+  createdBy        User?            @relation("ContactCreatedBy", fields: [createdById], references: [id])
+
+  persons           ContactPerson[]
+  workAreas         ContactWorkArea[]
+  targetGroups      ContactTargetGroup[]
+  diseaseGroups     ContactDiseaseGroup[]
+  scopes            ContactScope[]
+  topics            ContactTopic[]
+  inviteMechanisms  ContactInviteMechanism[]
+  organizations     Organization[]
+
+  @@index([status])
+  @@map("contact")
+}
+
+enum PersonRole {
+  primary
+  secondary
+}
+
+model ContactPerson {
+  id        Int        @id @default(autoincrement())
+  contactId Int        @map("contact_id")
+  role      PersonRole
+  nameTh    String?    @map("name_th")
+  nameEn    String?    @map("name_en")
+  phone     String?
+  email     String?
+  lineId    String?    @map("line_id")
+  contact   Contact    @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@unique([contactId, role])
+  @@map("contact_person")
+}
+
+model ContactWorkArea {
+  contactId  Int      @map("contact_id")
+  workAreaId Int      @map("work_area_id")
+  contact    Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  workArea   WorkArea @relation(fields: [workAreaId], references: [id])
+
+  @@id([contactId, workAreaId])
+  @@map("contact_work_area")
+}
+
+model ContactTargetGroup {
+  contactId     Int         @map("contact_id")
+  targetGroupId Int         @map("target_group_id")
+  contact       Contact     @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  targetGroup   TargetGroup @relation(fields: [targetGroupId], references: [id])
+
+  @@id([contactId, targetGroupId])
+  @@map("contact_target_group")
+}
+
+model ContactDiseaseGroup {
+  contactId      Int          @map("contact_id")
+  diseaseGroupId Int          @map("disease_group_id")
+  contact        Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  diseaseGroup   DiseaseGroup @relation(fields: [diseaseGroupId], references: [id])
+
+  @@id([contactId, diseaseGroupId])
+  @@map("contact_disease_group")
+}
+
+model ContactScope {
+  contactId Int     @map("contact_id")
+  scopeId   Int     @map("scope_id")
+  contact   Contact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  scope     Scope   @relation(fields: [scopeId], references: [id])
+
+  @@id([contactId, scopeId])
+  @@map("contact_scope")
+}
+
+model ContactTopic {
+  contactId            Int                @map("contact_id")
+  topicCollaborationId Int                @map("topic_collaboration_id")
+  contact              Contact            @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  topic                TopicCollaboration @relation(fields: [topicCollaborationId], references: [id])
+
+  @@id([contactId, topicCollaborationId])
+  @@map("contact_topic")
+}
+
+model ContactInviteMechanism {
+  contactId         Int             @map("contact_id")
+  inviteMechanismId Int             @map("invite_mechanism_id")
+  contact           Contact         @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  inviteMechanism   InviteMechanism @relation(fields: [inviteMechanismId], references: [id])
+
+  @@id([contactId, inviteMechanismId])
+  @@map("contact_invite_mechanism")
+}
+
+// ---------------------------------------------------------------
+// ไฟล์แนบ: อัปโหลดเอง (storage_key) หรือ ลิงก์ภายนอก (Google Drive จากฟอร์มเดิม)
+// ---------------------------------------------------------------
+enum AttachmentKind {
+  conclusion_file
+  image
+}
+
+model Attachment {
+  id           Int            @id @default(autoincrement())
+  meetingId    Int            @map("meeting_id")
+  kind         AttachmentKind
+  storageKey   String?        @map("storage_key")
+  url          String?
+  originalName String?        @map("original_name")
+  mimeType     String?        @map("mime_type")
+  sizeBytes    Int?           @map("size_bytes")
+  uploadedById Int?           @map("uploaded_by")
+  uploadedAt   DateTime       @default(now()) @map("uploaded_at") @db.Timestamptz
+  meeting      Meeting        @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  uploadedBy   User?          @relation(fields: [uploadedById], references: [id])
+
+  @@index([meetingId])
+  @@map("attachment")
+}

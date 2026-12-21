@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+/* โทนสีจากโลโก้ MOPH Border Health Learning Center
+   teal = ตัวหนังสือ/หน้าจอ, green = ตรากระทรวงสาธารณสุข, red/blue = ธงชาติ */
+@theme {
+  --font-sans: var(--font-kanit), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef9fb;
+  --color-brand-100: #d4f0f5;
+  --color-brand-200: #aee1eb;
+  --color-brand-300: #78cadb;
+  --color-brand-400: #43acc3;
+  --color-brand-500: #2593a8;
+  --color-brand-600: #1f7890;
+  --color-brand-700: #1d6176;
+  --color-brand-800: #1e5061;
+  --color-brand-900: #1c4452;
+  --color-brand-950: #0d2b36;
+
+  --color-moph-50: #ecfdf4;
+  --color-moph-100: #d1fae4;
+  --color-moph-200: #a7f3cd;
+  --color-moph-500: #10a36a;
+  --color-moph-600: #0e8a59;
+  --color-moph-700: #0e6b47;
+  --color-moph-800: #0d563b;
+  --color-moph-900: #0b4632;
+
+  --color-flag-red: #d63a3a;
+  --color-flag-blue: #0a47a8;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-slate-50 text-slate-800;
+  }
+  ::selection {
+    @apply bg-brand-200 text-brand-950;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand-600 text-white shadow-sm shadow-brand-900/10 hover:bg-brand-700;
+  }
+  .btn-moph {
+    @apply bg-moph-700 text-white shadow-sm hover:bg-moph-800;
+  }
+  .btn-secondary {
+    @apply border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900;
+  }
+  .btn-danger {
+    @apply bg-flag-red text-white hover:bg-red-700;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs rounded-lg;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+  .input {
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm
+      placeholder:text-slate-400 transition
+      focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100
+      disabled:bg-slate-50 disabled:text-slate-500;
+  }
+  .hint {
+    @apply mt-1 text-xs text-slate-500;
+  }
+  /* tag: มุมโค้งเล็ก ไม่ตัดบรรทัด ตัวอักษรอ่านง่ายบนพื้นอ่อน */
+  .chip {
+    @apply inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-[3px] text-[12px] font-medium leading-4;
+  }
+  .chip-dot {
+    @apply h-1.5 w-1.5 shrink-0 rounded-full;
+  }
+  .table-base {
+    @apply w-full border-separate border-spacing-0 text-left text-sm;
+  }
+  .table-base thead th {
+    @apply whitespace-nowrap border-b border-slate-200 bg-slate-50/90 px-4 py-3 text-[12.5px] font-medium text-slate-500;
+  }
+  .table-base thead th:first-child,
+  .table-base tbody td:first-child {
+    @apply pl-5;
+  }
+  .table-base thead th:last-child,
+  .table-base tbody td:last-child {
+    @apply pr-5;
+  }
+  .table-base tbody td {
+    @apply border-b border-slate-100 px-4 py-4 align-top;
+  }
+  .table-base tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table-base tbody tr {
+    @apply transition-colors hover:bg-slate-50/80;
+  }
+  .th-num {
+    @apply text-right tabular-nums;
+  }
+  .prose-text {
+    @apply whitespace-pre-line leading-relaxed text-slate-700;
+  }
+}
+
+.leaflet-container {
+  font-family: inherit;
+}
+
+/* สีกราฟ — ผ่าน validate_palette (CVD ΔE ≥ 14.7) */
+:root {
+  --viz-series: #0891b2;
+  --viz-thailand: #0891b2;
+  --viz-myanmar: #d97706;
+  --viz-grid: #e2e8f0;
+  --viz-axis: #64748b;
+}
