@@ -13,7 +13,7 @@ cp .env.example .env          # แล้วใส่ DATABASE_URL และ ADM
 npm run db:push               # สร้างตารางตาม prisma/schema.prisma
 npm run db:seed               # สร้างรายการตัวเลือก (ข้อ 6) และบัญชีผู้ดูแลระบบเริ่มต้น
 npm run db:import -- "Form2_JICC_Border Health Meeting.xlsx" "JICC_Contact Information.xlsx"
-npm run dev                   # http://localhost:3000
+npm run dev                   # http://localhost:3000/jicc-meeting
 ```
 
 ถ้าต้องการนำเข้าใหม่ทั้งหมด ให้ใส่ `--force` ต่อท้ายคำสั่ง `db:import` คำสั่งนี้จะลบการประชุมและหน่วยงานเดิมก่อนนำเข้า
@@ -25,6 +25,7 @@ npm run dev                   # http://localhost:3000
 | `DATABASE_URL` | การเชื่อมต่อ PostgreSQL |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | บัญชีผู้ดูแลระบบที่สร้างตอนรัน `db:seed` (ถ้ามีบัญชีนี้อยู่แล้วจะไม่สร้างซ้ำ) |
 | `UPLOAD_DIR` | โฟลเดอร์เก็บไฟล์อัปโหลด ค่าเริ่มต้น `./uploads` อยู่นอก `public` |
+| `BASE_PATH` | path ที่ deploy ค่าเริ่มต้น `/jicc-meeting` (กำหนดตอน build) |
 | `DB_CONNECTION_LIMIT` | จำนวน connection สูงสุดของแอป ค่าเริ่มต้น 5 เพราะเซิร์ฟเวอร์ฐานข้อมูลใช้ร่วมกับหลายระบบ |
 
 ## ผู้ใช้และสิทธิ์
@@ -48,4 +49,6 @@ src/components/    UI, ฟอร์ม, กราฟ, แผนที่
 ## หมายเหตุ
 - ไฟล์ xlsx, `uploads/` และ `.env` มีข้อมูลส่วนบุคคลจึงอยู่ใน `.gitignore` ห้ามนำขึ้น repository
 - ไฟล์ Excel ที่ส่งออกใช้ชื่อคอลัมน์และรูปแบบ `English (ไทย)` เหมือนไฟล์ต้นฉบับ จึงนำกลับเข้า `db:import` ได้
-- ถ้าจะ deploy ใต้ path `/jicc/` ให้เพิ่ม `basePath: "/jicc"` ใน `next.config.ts`
+- แอปทำงานใต้ path `/jicc-meeting` (`basePath` ใน `next.config.ts`) ถ้าต้องการเปลี่ยน ให้กำหนด env `BASE_PATH` ตอน build เช่น `BASE_PATH=/other npm run build` หรือ `BASE_PATH= ` เพื่อรันที่ root
+  - ถ้าเขียน URL ภายในเองโดยไม่ผ่าน `next/link`, `redirect()` หรือ `router` (เช่น `<a>` ดาวน์โหลดไฟล์ หรือ `<Image src>`) ต้องครอบด้วย `withBase()` จาก `src/lib/base-path.ts`
+  - reverse proxy ต้องส่งต่อ `/jicc-meeting/*` มาที่แอปโดยไม่ตัด prefix ออก

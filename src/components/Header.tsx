@@ -7,6 +7,7 @@ import NavLinks from "./NavLinks";
 import UserMenu from "./UserMenu";
 import LangSwitch from "./LangSwitch";
 import MobileNav from "./MobileNav";
+import { withBase } from "@/lib/base-path";
 
 export default async function Header() {
   const [{ lang, t }, user] = await Promise.all([getT(), getUser()]);
@@ -34,7 +35,7 @@ export default async function Header() {
       </div>
       <div className="container-page flex h-16 items-center gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-3">
-          <Image src="/logo.png" alt="MOPH Border Health Learning Center" width={44} height={44} className="h-11 w-11" priority />
+          <Image src={withBase("/logo.png")} alt="MOPH Border Health Learning Center" width={44} height={44} className="h-11 w-11" priority />
           <div className="hidden leading-tight sm:block">
             <div className="text-[15px] font-semibold text-brand-800">
               JICC <span className="text-moph-700">Border Health</span>

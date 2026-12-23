@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { withBase } from "@/lib/base-path";
 
 export default function AuthShell({ title, subtitle, children, points }: { title: string; subtitle: string; children: ReactNode; points: string[] }) {
   return (
@@ -10,7 +11,7 @@ export default function AuthShell({ title, subtitle, children, points }: { title
         <div className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-moph-500/20 blur-2xl" />
         <div className="relative">
           <div className="inline-block rounded-2xl bg-white p-3 shadow-lg">
-            <Image src="/logo.png" alt="" width={96} height={96} className="h-24 w-24" />
+            <Image src={withBase("/logo.png")} alt="" width={96} height={96} className="h-24 w-24" />
           </div>
           <h2 className="mt-6 text-2xl font-semibold leading-snug">MOPH Border Health Learning Center</h2>
           <p className="mt-1 text-brand-100">ศูนย์เรียนรู้ทางการแพทย์และสาธารณสุขชายแดน และพื้นที่เฉพาะ</p>

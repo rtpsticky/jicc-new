@@ -6,6 +6,7 @@ import { createHash, randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import type { Role, User } from "@prisma/client";
 import { prisma } from "./prisma";
+import { COOKIE_PATH } from "@/lib/base-path";
 
 export const SESSION_COOKIE = "jicc_session";
 const SESSION_DAYS = 14;
@@ -23,7 +24,7 @@ export async function createSession(userId: number) {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    path: "/",
+    path: COOKIE_PATH,
     expires: expiresAt,
   });
 }
@@ -32,7 +33,7 @@ export async function destroySession() {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (token) await prisma.session.deleteMany({ where: { id: sha256(token) } });
-  jar.delete(SESSION_COOKIE);
+  jar.delete({ name: SESSION_COOKIE, path: COOKIE_PATH });
 }
 
 export type SessionUser = Pick<User, "id" | "username" | "email" | "displayName" | "organization" | "phone" | "role">;

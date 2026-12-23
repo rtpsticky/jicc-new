@@ -10,6 +10,7 @@ import { contactListInclude } from "@/lib/queries";
 import { PageHeader, Pagination } from "@/components/ui";
 import FilterBar from "@/components/FilterBar";
 import { ContactCards } from "@/components/tables";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "เครือข่ายหน่วยงาน" };
 const PER = 24;
@@ -35,7 +36,7 @@ export default async function NetworkPage({ searchParams }: { searchParams: Prom
         actions={
           <>
             {isStaff(user) && (
-              <a href={`/api/export/contacts${filtersToQuery(sp)}`} className="btn btn-secondary">
+              <a href={withBase(`/api/export/contacts${filtersToQuery(sp)}`)} className="btn btn-secondary">
                 <Download className="h-4 w-4" /> {t.common.export}
               </a>
             )}

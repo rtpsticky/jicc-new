@@ -21,6 +21,7 @@ import { getUser, isStaff } from "@/lib/auth";
 import { attachmentHref, driveThumb, meetingDetailInclude } from "@/lib/queries";
 import { fmtDate, fmtDateTime, fmtNum, nm, otherText } from "@/lib/utils";
 import { AreaTags, Badge, Dash, Field, OtherNote, SectionCard, StatusBadge, Tags } from "@/components/ui";
+import { withBase } from "@/lib/base-path";
 
 type P = { params: Promise<{ id: string }> };
 
@@ -119,7 +120,7 @@ export default async function MeetingDetail({ params }: P) {
             <SectionCard title={t.m.images} icon={<ImageIcon className="h-5 w-5" />}>
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 {images.map((img) => {
-                  const src = img.storageKey ? `/api/files/${img.id}` : img.url ? driveThumb(img.url) : null;
+                  const src = img.storageKey ? withBase(`/api/files/${img.id}`) : img.url ? driveThumb(img.url) : null;
                   return (
                     <a
                       key={img.id}

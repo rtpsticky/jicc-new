@@ -7,6 +7,7 @@ import { getUser } from "@/lib/auth";
 import { fmtDate, fmtNum, nm } from "@/lib/utils";
 import { meetingListInclude } from "@/lib/queries";
 import { AreaTags, Badge } from "@/components/ui";
+import { withBase } from "@/lib/base-path";
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const [{ lang, t }, user, sp] = await Promise.all([getT(), getUser(), searchParams]);
@@ -89,7 +90,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="relative mx-auto hidden w-full max-w-sm lg:block">
             <div className="absolute -inset-6 rounded-[2.5rem] bg-white/10 blur-2xl" />
             <div className="relative rounded-[2rem] bg-white p-8 shadow-2xl shadow-brand-950/40">
-              <Image src="/logo.png" alt="MOPH Border Health Learning Center" width={400} height={400} className="h-auto w-full" priority />
+              <Image src={withBase("/logo.png")} alt="MOPH Border Health Learning Center" width={400} height={400} className="h-auto w-full" priority />
             </div>
           </div>
         </div>

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { createSession, destroySession, getUser, hashPassword, verifyPassword } from "@/lib/auth";
 import { audit } from "@/lib/audit";
+import { COOKIE_PATH } from "@/lib/base-path";
 
 export type FormState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string> } | undefined;
 
@@ -16,7 +17,7 @@ const safeNext = (n: FormDataEntryValue | null) => {
 };
 
 export async function setLang(lang: "th" | "en") {
-  (await cookies()).set("lang", lang === "en" ? "en" : "th", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  (await cookies()).set("lang", lang === "en" ? "en" : "th", { path: COOKIE_PATH, maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   revalidatePath("/", "layout");
 }
 

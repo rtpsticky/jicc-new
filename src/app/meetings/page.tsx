@@ -10,6 +10,7 @@ import { meetingListInclude } from "@/lib/queries";
 import { PageHeader, Pagination } from "@/components/ui";
 import FilterBar from "@/components/FilterBar";
 import { MeetingTable } from "@/components/tables";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "การประชุม" };
 const PER = 20;
@@ -36,7 +37,7 @@ export default async function MeetingsPage({ searchParams }: { searchParams: Pro
         actions={
           <>
             {isStaff(user) && (
-              <a href={`/api/export/meetings${filtersToQuery(sp)}`} className="btn btn-secondary">
+              <a href={withBase(`/api/export/meetings${filtersToQuery(sp)}`)} className="btn btn-secondary">
                 <Download className="h-4 w-4" /> {t.common.export}
               </a>
             )}

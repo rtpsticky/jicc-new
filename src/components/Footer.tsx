@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getT } from "@/lib/i18n";
+import { withBase } from "@/lib/base-path";
 
 export default async function Footer() {
   const { t, lang } = await getT();
@@ -8,7 +9,7 @@ export default async function Footer() {
     <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="container-page grid gap-8 py-10 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="flex gap-4">
-          <Image src="/logo.png" alt="" width={64} height={64} className="h-16 w-16 shrink-0" />
+          <Image src={withBase("/logo.png")} alt="" width={64} height={64} className="h-16 w-16 shrink-0" />
           <div>
             <div className="font-semibold text-moph-800">MOPH Border Health Learning Center</div>
             <div className="text-sm text-slate-600">ศูนย์เรียนรู้ทางการแพทย์และสาธารณสุขชายแดน และพื้นที่เฉพาะ</div>

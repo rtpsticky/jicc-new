@@ -10,6 +10,7 @@ import { Empty, Pagination, StatusBadge } from "@/components/ui";
 import AdminTitle from "../AdminTitle";
 import StatusTabs from "../StatusTabs";
 import { DeleteButton } from "../RowActions";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "จัดการการประชุม" };
 const PER = 25;
@@ -41,7 +42,7 @@ export default async function AdminMeetings({ searchParams }: { searchParams: Pr
         title={th ? "จัดการการประชุม" : "Manage meetings"}
         actions={
           <>
-            <a href="/api/export/meetings" className="btn btn-secondary"><Download className="h-4 w-4" />{t.common.export}</a>
+            <a href={withBase("/api/export/meetings")} className="btn btn-secondary"><Download className="h-4 w-4" />{t.common.export}</a>
             <Link href="/submit/meeting" className="btn btn-primary"><FilePlus2 className="h-4 w-4" />{th ? "เพิ่มการประชุม" : "Add meeting"}</Link>
           </>
         }

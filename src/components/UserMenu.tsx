@@ -73,12 +73,13 @@ export default function UserMenu({
             <Link href="/dashboard" className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-slate-700 hover:bg-brand-50">
               <LayoutDashboard className="h-4 w-4 text-brand-600" /> {t.nav.dashboard}
             </Link>
-            <form action={logout} className="mt-1 border-t border-slate-100 pt-1">
-              <button className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-slate-600 hover:bg-red-50 hover:text-flag-red">
-                <LogOut className="h-4 w-4" /> {t.nav.logout}
-              </button>
-            </form>
           </div>
+          {/* อยู่นอก div ที่ปิดเมนูเมื่อคลิก — ถ้าปิดเมนูก่อน ฟอร์มจะถูกถอดออกและไม่ถูกส่ง */}
+          <form action={logout} className="border-t border-slate-100 p-1.5 text-sm">
+            <button className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-slate-600 hover:bg-red-50 hover:text-flag-red">
+              <LogOut className="h-4 w-4" /> {t.nav.logout}
+            </button>
+          </form>
         </div>
       )}
     </div>

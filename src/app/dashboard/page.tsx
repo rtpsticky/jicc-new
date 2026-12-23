@@ -12,6 +12,7 @@ import FilterBar from "@/components/FilterBar";
 import DashboardTabs from "@/components/DashboardTabs";
 import { ChartCard, HBar, LegendDot, VBar } from "@/components/Charts";
 import { MeetingTable } from "@/components/tables";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "แดชบอร์ดการประชุม" };
 
@@ -92,7 +93,7 @@ export default async function MeetingDashboardPage({ searchParams }: { searchPar
           <MeetingTable rows={rows} lang={lang} />
           {d.total > rows.length && (
             <div className="mt-3 text-center">
-              <a href={`/meetings${query}`} className="btn btn-secondary">{th ? `ดูทั้งหมด ${d.total} รายการ` : `View all ${d.total}`}</a>
+              <a href={withBase(`/meetings${query}`)} className="btn btn-secondary">{th ? `ดูทั้งหมด ${d.total} รายการ` : `View all ${d.total}`}</a>
             </div>
           )}
         </div>

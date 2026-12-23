@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
+import { withBase } from "@/lib/base-path";
 
 export const meetingListInclude = {
   meetingFormat: true,
@@ -58,5 +59,5 @@ export function driveThumb(url: string): string | null {
 }
 
 export function attachmentHref(a: { id: number; url: string | null; storageKey: string | null }) {
-  return a.storageKey ? `/api/files/${a.id}` : (a.url ?? "#");
+  return a.storageKey ? withBase(`/api/files/${a.id}`) : (a.url ?? "#");
 }

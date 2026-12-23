@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { useEffect } from "react";
+import { withBase } from "@/lib/base-path";
 
 export type MapPoint = { id: number; lat: number; lng: number; title: string; subtitle?: string; color: string; href?: string };
 
@@ -31,7 +32,7 @@ export default function MapView({ points, zoom = 6, fit = false }: { points: Map
               <div className="font-semibold text-slate-800">{p.title}</div>
               {p.subtitle && <div className="text-xs text-slate-500">{p.subtitle}</div>}
               {p.href && (
-                <a href={p.href} className="mt-1 inline-block text-xs font-medium text-brand-700">
+                <a href={withBase(p.href)} className="mt-1 inline-block text-xs font-medium text-brand-700">
                   ดูรายละเอียด →
                 </a>
               )}

@@ -10,6 +10,7 @@ import { Badge, Empty, StatusBadge, TypeBadge } from "@/components/ui";
 import AdminTitle from "../AdminTitle";
 import StatusTabs from "../StatusTabs";
 import { DeleteButton } from "../RowActions";
+import { withBase } from "@/lib/base-path";
 
 export const metadata: Metadata = { title: "จัดการหน่วยงาน" };
 
@@ -39,7 +40,7 @@ export default async function AdminContacts({ searchParams }: { searchParams: Pr
         subtitle={sp.noloc ? (th ? "แสดงเฉพาะหน่วยงานที่ยังไม่มีพิกัด" : "Showing organizations without a location") : undefined}
         actions={
           <>
-            <a href="/api/export/contacts" className="btn btn-secondary"><Download className="h-4 w-4" />{t.common.export}</a>
+            <a href={withBase("/api/export/contacts")} className="btn btn-secondary"><Download className="h-4 w-4" />{t.common.export}</a>
             <Link href="/submit/contact" className="btn btn-primary"><Building2 className="h-4 w-4" />{th ? "เพิ่มหน่วยงาน" : "Add organization"}</Link>
           </>
         }
